@@ -37,11 +37,10 @@ const productSchema = new mongoose.Schema(
         type: String,
       },
     ],
-
     category: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
       required: [true, "Product category is required"],
-      trim: true,
     },
 
     ratings: {
@@ -63,7 +62,7 @@ const productSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const Product = mongoose.model("Product", productSchema);

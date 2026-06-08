@@ -80,13 +80,17 @@
 // Next after this is admin middleware, which checks req.user.role === "admin".
 
 import jwt from "jsonwebtoken";
-import User from '../models/user.model.js'
+import User from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 export const protect = asyncHandler(async (req, res, next) => {
   let token;
-  if (req.headers.authorization && req.headers.startWith("Bearer")) {
+  console.log(req.headers.authorization);
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith("Bearer")
+  ) {
     token = req.headers.authorization.split(" ")[1];
   }
 
@@ -102,7 +106,7 @@ export const protect = asyncHandler(async (req, res, next) => {
   //   iat: 123456789,
   //   exp: 123456789
   // }
-  const currentUser = await User.findByID(decoded.id);
+  const currentUser = await User.findById(decode.id);
 
   if (!currentUser) {
     return next(
@@ -164,8 +168,6 @@ export const protect = asyncHandler(async (req, res, next) => {
   next();
 });
 
-
-
 // POST /products
 //    ↓
 // protect
@@ -183,9 +185,7 @@ export const protect = asyncHandler(async (req, res, next) => {
 // Yes → createProduct
 // No → 403 error
 
-
 // This middleware checks whether the logged-in user has the allowed role.
-
 
 // Line 1
 // export const restrictTo = (...roles) => {
@@ -408,11 +408,16 @@ export const protect = asyncHandler(async (req, res, next) => {
 // restrictTo("admin") means only admin can continue.
 // restrictTo("admin", "manager") means admin or manager can continue.
 
-export const restricTo=(...roles)=>{
-   return (req,res,next)=>{
-      if(!roles.includes(req.user.role)){
-        return next(new AppError('you do not have permission to perform this action',403))
-      }
-      next();
-   }
-}
+export const restrictTo = (...roles) => {
+  return (req, res, next) => {
+    if (!roles.includes(req.user.role)) {
+      console.log("Allowed roles:", roles);
+      console.log("Logged in user:", req.user);
+      console.log("Logged in user role:", req.user.role);
+      return next(
+        new AppError("you do not have permission to perform this action", 403),
+      );
+    }
+    next();
+  };
+};
